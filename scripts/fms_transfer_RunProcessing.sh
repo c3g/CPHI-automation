@@ -74,7 +74,7 @@ jq -r '
     .readset[]? | 
     .readset_lane as $readset_lane | 
     .file[]? |
-    select(.location_uri != null) | 
+    select(.location_uri != null and .file_deliverable != false) | 
     "\($sample_name) \($readset_lane) \(.location_uri | sub("^abacus://"; ""))"
 ' "$run_processing_json" | while read -r sample_name readset_lane file; do
     if [[ "$xsample" == *"$sample_name"* ]]; then
@@ -98,7 +98,7 @@ module load mugqic/globus-cli/3.24.0
 sub_id="$(globus task generate-submission-id)"
 
 # Start the batch transfer
-task_id="$(globus transfer --sync-level mtime --jmespath 'task_id' --format=UNIX --submission-id "$sub_id" --label "$runfolder" --batch "$TRANSFER_DIR/$LISTFILE" $ABA_EP $DEST_EP)"
+#task_id="$(globus transfer --sync-level mtime --jmespath 'task_id' --format=UNIX --submission-id "$sub_id" --label "$runfolder" --batch "$TRANSFER_DIR/$LISTFILE" $ABA_EP $DEST_EP)"
 
 echo -e "Waiting on 'globus transfer' task '$task_id'.\nTo monitor the transfer see: https://app.globus.org/activity/$task_id/overview"
 globus task wait "$task_id" --polling-interval 60 -H
