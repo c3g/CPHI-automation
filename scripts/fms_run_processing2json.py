@@ -225,7 +225,7 @@ def jsonify_run_processing(input_run_folder, fms_json, lanes_json, output, lanes
                         raw_mean_coverage_flag = get_flag(raw_mean_coverage)
                         raw_mean_coverage, raw_mean_coverage_flag = check_na(raw_mean_coverage, raw_mean_coverage_flag)
                         if raw_mean_coverage_flag == "PASS" and readset["library_type"] != "RNASeq":
-                            raw_mean_coverage_flag = dna_raw_mean_coverage_check(sample_name, raw_mean_coverage, lane_mean_coverage)
+                            raw_mean_coverage_flag = dna_raw_mean_coverage_check(sample_name, raw_mean_coverage)
 
                         sex_concordance = run_v.get("alignment", {}).get("sex_concordance")
                         sex_concordance_flag = sex_concordance_check(sample_name, sex_concordance)
@@ -338,13 +338,11 @@ def get_flag(value, default="PASS", missing="MISSING"):
     """ Get flag for metric """
     return default if value is not None else missing
 
-def dna_raw_mean_coverage_check(sample, value, lane_mean):
+def dna_raw_mean_coverage_check(sample, value):
     """ Mean Coverage DNA metric check """
     if not value:
         ret = "MISSING"
         logger.warning(f"Missing 'mean_coverage' value for {sample} from json.")
-    elif float(lane_mean)<30:
-        ret = "FAILED"
     else:
         ret = "PASS"
     return ret
