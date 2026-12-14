@@ -100,7 +100,7 @@ def jsonify_run_processing(input_run_folder, fms_json, lanes_json, output, lanes
             "run_name": input_run_folder.split("/")[-1],
             "run_instrument": "novaseqx",
             "run_date": f"{datetime.strptime(fms_json['run_start_date'], '%Y-%m-%d')}",
-            "run_mean_coverage": None,
+            "run_metric": [],
             "specimen": []
             }
 
@@ -112,7 +112,13 @@ def jsonify_run_processing(input_run_folder, fms_json, lanes_json, output, lanes
             sample_number += 1
             lane_coverage += run_v.get("alignment", {}).get("mean_coverage")
         lane_mean_coverage = float(lane_coverage / sample_number)
-        json_output["run_mean_coverage"] = lane_mean_coverage
+        run_metric_json = {
+            "metric_name": "run_mean_coverage",
+            "metric_value": lane_mean_coverage,
+            "metric_flag": "PASS" if lane_mean_coverage >= 30.0 else "FAIL"
+        }
+        json_output["run_metric"].append(run_metric_json)
+
         for readset_key, readset in lane_json["readsets"].items():
             sample_name = readset["sample_name"]
             if sample_name.startswith("NRGI") and lane_json['lane'] in lanes and sample_name in samples:
@@ -260,8 +266,9 @@ def jsonify_run_processing(input_run_folder, fms_json, lanes_json, output, lanes
                                 },
                             {
                                 "metric_name": "other_sample_match",
-                                "metric_value": other_sample_match,
-                                "metric_flag": other_sample_match_flag
+                                "metric_value": len(other_sample_match),
+                                "metric_flag": other_sample_match_flag,
+                                "metric_extra_metadata": other_sample_match
                             }
                             ]
 
