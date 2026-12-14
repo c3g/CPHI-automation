@@ -38,8 +38,8 @@ if [ ! "$run_processing_json"  ] || [ ! "$destination"  ]; then
     usage
 fi
 
-if ! [[ $destination =~ sd4h ]]; then
-    echo -e "ERROR: Invalid destination: '$destination'. It has to be sd4h.\n"
+if ! [[ $destination =~ c3g-data-repos ]]; then
+    echo -e "ERROR: Invalid destination: '$destination'. It has to be c3g-data-repos.\n"
     usage
 fi
 
@@ -93,7 +93,7 @@ jq -r '
     fi
 done
 
-module load mugqic/globus-cli/3.24.0
+module load mugqic/globus-cli/3.45.0
 # Generate and store a UUID for the submission-id
 sub_id="$(globus task generate-submission-id)"
 
@@ -105,7 +105,7 @@ globus task wait "$task_id" --polling-interval 60 -H
 
 if [ $? -eq 0  ]; then
     TRANSFER_JSON="$TRANSFER_JSON_DIR/${LISTFILE/.list/.json}"
-    module unload mugqic/globus-cli/3.24.0
+    module unload mugqic/globus-cli/3.45.0
     timestamp_end=$(date "+%Y-%m-%dT%H.%M.%S")
     module load mugqic/python/3.12.2
     ~/CPHI-automation/scripts/transfer2json.py --input $TRANSFER_DIR/$LISTFILE --source "abacus" --destination $destination --output $TRANSFER_JSON --operation_cmd_line "globus transfer --sync-level mtime --jmespath 'task_id' --format=UNIX --submission-id ${sub_id} --label $runfolder --batch $TRANSFER_DIR/$LISTFILE $ABA_EP $DEST_EP" --start $timestamp_start --stop $timestamp_end
