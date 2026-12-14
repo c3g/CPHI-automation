@@ -115,7 +115,7 @@ def jsonify_run_processing(input_run_folder, fms_json, lanes_json, output, lanes
         run_metric_json = {
             "metric_name": "run_mean_coverage",
             "metric_value": lane_mean_coverage,
-            "metric_flag": "PASS" if lane_mean_coverage >= 30.0 else "FAIL"
+            "metric_flag": "PASS" if lane_mean_coverage >= 30.0 else "FAILED"
         }
         json_output["run_metric"].append(run_metric_json)
 
