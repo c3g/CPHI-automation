@@ -57,7 +57,7 @@ def main():
 
 def jsonify_delivery_transfer(batch_file, source, destination, delivery_json, output, operation_cmd_line, start=None, stop=None):
     """Writing transfer json based on json delivery file"""
-    with open(deliver_json, 'r') as json_file:
+    with open(delivery_json, 'r') as json_file:
         delivery_json = json.load(json_file)
     delivery_file_by_location = {}
     delivery_file_by_name = {}
@@ -188,7 +188,10 @@ def jsonify_run_processing_transfer(batch_file, source, destination, output, ope
 
             # Build URIs once
             src_location_uri = f"abacus://{src_path}"
-            dest_location_uri = f"{destination}://{dest_path.strip()}"
+            if destination == "c3g-data-repos":
+                dest_location_uri = f"{destination}://CPHI/{dest_path.strip()}"
+            else:
+                dest_location_uri = f"{destination}://{dest_path.strip()}"
 
             if ".cram.crai" in src_path:
                 try:
